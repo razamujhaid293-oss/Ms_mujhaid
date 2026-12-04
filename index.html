@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080d18"><title>MS — Smart Connect</title>
+<style>
+:root{--bg:#080d18;--panel:#111a2b;--panel2:#172238;--line:#263550;--blue:#4f8cff;--cyan:#4de0d0;--muted:#91a0b8;--white:#f4f7ff;--good:#46d6a0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#17315b 0,transparent 42%),var(--bg);color:var(--white);font:15px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+.app{max-width:520px;margin:auto;padding:22px 18px 100px}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:26px}.brand{display:flex;align-items:center;gap:11px}.logo{width:44px;height:44px;border-radius:15px;background:linear-gradient(135deg,#5b9cff,#4de0d0);display:grid;place-items:center;color:#07111f;font-weight:900;font-size:18px;box-shadow:0 8px 26px #367eff55}.brand b{font-size:20px;letter-spacing:1px}.brand small{display:block;color:var(--muted);font-size:11px;letter-spacing:1.5px}.avatar{border:1px solid var(--line);background:#121d30;border-radius:50%;width:39px;height:39px;display:grid;place-items:center;color:#9ec2ff}
+.hello{margin-bottom:20px}.hello h1{font-size:27px;line-height:1.15;margin:0 0 7px}.hello p{color:var(--muted);margin:0}
+.status{background:linear-gradient(120deg,#172d4d,#13263b);border:1px solid #29466d;border-radius:22px;padding:19px;margin:18px 0 22px;position:relative;overflow:hidden}.status:after{content:"";position:absolute;width:150px;height:150px;border-radius:50%;background:#4f8cff18;right:-50px;top:-65px}.statusrow{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1}.eyebrow{font-size:11px;letter-spacing:1.6px;color:#a9c5ed;text-transform:uppercase}.status h2{font-size:21px;margin:7px 0 4px}.status p{color:#a9b9d1;font-size:13px;margin:0}.pill{font-size:11px;color:#b8caff;border:1px solid #45618a;padding:6px 10px;border-radius:30px}
+.sectionhead{display:flex;align-items:center;justify-content:space-between;margin:24px 0 12px}.sectionhead h3{font-size:16px;margin:0}.sectionhead span{font-size:12px;color:var(--muted)}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:11px}.action{border:1px solid var(--line);background:var(--panel);border-radius:18px;padding:16px 14px;text-align:left;color:var(--white);min-height:118px;cursor:pointer}.action:active,.nav button:active{transform:scale(.98)}.ico{width:38px;height:38px;border-radius:12px;background:#20385e;display:grid;place-items:center;font-size:19px;margin-bottom:13px}.action strong{display:block;font-size:14px}.action small{display:block;color:var(--muted);margin-top:4px;font-size:11px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:15px;margin-bottom:10px}.device{display:flex;align-items:center;gap:12px}.deviceicon{width:42px;height:42px;border-radius:13px;background:var(--panel2);display:grid;place-items:center;font-size:20px}.devinfo{flex:1;min-width:0}.devinfo b{display:block;font-size:14px}.devinfo small{color:var(--muted);font-size:11px}.tag{font-size:10px;color:var(--good);background:#16382f;padding:5px 8px;border-radius:20px}
+.btn{border:0;border-radius:13px;background:linear-gradient(100deg,var(--blue),#3975e8);color:white;font-weight:700;padding:12px 15px;cursor:pointer;width:100%;font-size:14px;box-shadow:0 7px 20px #3975e833}.btn.secondary{background:#1a2940;border:1px solid var(--line);box-shadow:none;color:#d8e5fa}.btnrow{display:flex;gap:9px;margin-top:12px}.btnrow .btn{flex:1}.note{font-size:11px;color:var(--muted);line-height:1.5;margin:12px 2px}
+.page{display:none}.page.active{display:block}.heroicon{font-size:42px;margin:12px 0}.empty{text-align:center;padding:30px 15px;color:var(--muted)}.empty b{color:var(--white);display:block;margin:8px}.filebox{border:1px dashed #3a5276;border-radius:18px;padding:25px;text-align:center;background:#101a2a}.filebox input{display:none}.filelist{font-size:12px;color:#b9c9df;line-height:1.8}
+.viewer{height:260px;border:1px solid #30415e;border-radius:18px;background:linear-gradient(145deg,#0d1524,#17243a);display:grid;place-items:center;text-align:center;padding:20px;color:var(--muted)}.viewer .screen{font-size:44px}.viewer b{display:block;color:var(--white);margin:10px 0 5px}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#0b1220ed;backdrop-filter:blur(18px);border-top:1px solid var(--line);display:flex;justify-content:center;gap:0;padding:9px max(10px,calc((100vw - 500px)/2)) calc(9px + env(safe-area-inset-bottom));z-index:4}.nav button{flex:1;max-width:120px;background:none;border:0;color:#8292ad;font-size:10px;padding:5px;cursor:pointer}.nav button span{display:block;font-size:19px;margin-bottom:3px}.nav button.active{color:#83b4ff}
+.modal{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;padding:20px;z-index:9}.modal.show{display:flex}.dialog{width:100%;max-width:390px;background:#121d30;border:1px solid #344866;border-radius:22px;padding:22px}.dialog h3{margin:0 0 8px}.dialog p{color:var(--muted);font-size:13px;line-height:1.5}.dialog input{width:100%;padding:14px;border-radius:12px;border:1px solid #344866;background:#0b1423;color:white;font-size:18px;letter-spacing:5px;text-align:center;margin:10px 0 14px;outline:none}.toast{position:fixed;bottom:88px;left:50%;transform:translateX(-50%);background:#dceaff;color:#0b1930;padding:11px 16px;border-radius:30px;font-size:12px;font-weight:700;display:none;z-index:12;max-width:90%;text-align:center}
+@media(min-width:520px){.app{padding-top:30px}}
+</style></head>
+<body>
+<div class="app">
+<header class="top"><div class="brand"><div class="logo">MS</div><div><b>MS CONNECT</b><small>SMART DEVICE LINK</small></div></div><div class="avatar">✦</div></header>
+<section class="page active" id="home">
+<div class="hello"><h1>Connect without limits.</h1><p>Your devices, in one simple space.</p></div>
+<div class="status"><div class="statusrow"><div><div class="eyebrow">Connection status</div><h2 id="statusTitle">Ready to connect</h2><p id="statusText">No device connected yet</p></div><div class="pill">● Secure mode</div></div></div>
+<div class="sectionhead"><h3>Quick actions</h3><span>Choose a feature</span></div>
+<div class="actions">
+<button class="action" onclick="connectBluetooth()"><div class="ico">ᛒ</div><strong>Bluetooth connect</strong><small>Find a nearby BLE device</small></button>
+<button class="action" onclick="go('devices')"><div class="ico">⌁</div><strong>Wi-Fi devices</strong><small>Open connection guide</small></button>
+<button class="action" onclick="go('share')"><div class="ico">⇧</div><strong>Share files</strong><small>Choose photos & documents</small></button>
+<button class="action" onclick="go('screen')"><div class="ico">▣</div><strong>Screen viewer</strong><small>Try screen sharing</small></button>
+</div>
+<div class="sectionhead"><h3>Recent devices</h3><span id="recentCount">0 saved</span></div>
+<div class="card"><div class="device"><div class="deviceicon">📱</div><div class="devinfo"><b id="recentName">No recent device</b><small id="recentDesc">Connect a device to get started</small></div><span class="tag" id="recentTag" style="display:none">SAVED</span></div></div>
+<p class="note">MS is a browser-based companion demo. Actual device discovery and screen sharing depend on your phone, browser, permissions and secure connection (HTTPS).</p>
+</section>
+<section class="page" id="devices">
+<div class="hello"><h1>Devices</h1><p>Connect and manage nearby devices.</p></div>
+<div class="card"><div class="device"><div class="deviceicon">ᛒ</div><div class="devinfo"><b>Bluetooth Low Energy</b><small>Supported browsers may show nearby BLE accessories</small></div></div><div class="btnrow"><button class="btn" onclick="connectBluetooth()">Scan Bluetooth</button></div></div>
+<div class="card"><div class="device"><div class="deviceicon">⌁</div><div class="devinfo"><b>Wi-Fi connection</b><small>Use the same trusted Wi-Fi network on both phones</small></div></div><p class="note">A normal website cannot scan nearby Wi-Fi devices or pair phones directly. For phone-to-phone transfer, both devices need the same MS web app and a secure transfer service.</p></div>
+<div class="sectionhead"><h3>Paired devices</h3><span>On this session</span></div><div id="deviceList" class="empty">No devices connected yet.</div>
+</section>
+<section class="page" id="share">
+<div class="hello"><h1>File sharing</h1><p>Pick files from this phone.</p></div>
+<label class="filebox" for="fileInput"><div class="heroicon">⇧</div><b>Choose files to share</b><p class="note">Photos, videos and documents</p><span class="btn" style="display:inline-block;width:auto">Browse files</span><input id="fileInput" type="file" multiple></label>
+<div class="sectionhead"><h3>Selected files</h3><span id="fileCount">0 files</span></div><div class="card filelist" id="fileList">No files selected.</div>
+<p class="note">This demo can select files locally. Sending them to another phone requires a receiver connection; no files are uploaded by this page.</p>
+</section>
+<section class="page" id="screen">
+<div class="hello"><h1>Screen viewer</h1><p>Share a screen when your browser supports it.</p></div>
+<div class="viewer" id="viewer"><div><div class="screen">▣</div><b>Screen preview</b><span>Not sharing yet</span></div></div>
+<div class="btnrow"><button class="btn" onclick="startScreen()">Start sharing</button><button class="btn secondary" onclick="stopScreen()">Stop</button></div>
+<p class="note">Screen capture support varies. Android browsers may not allow sharing the entire device screen. This feature shares a browser-selected screen or tab only where supported; it cannot silently view another phone.</p>
+</section>
+<section class="page" id="security">
+<div class="hello"><h1>Security</h1><p>Keep your connections under your control.</p></div>
+<div class="card"><div class="device"><div class="deviceicon">🔐</div><div class="devinfo"><b>Pairing PIN</b><small>Require a PIN before confirming a demo connection</small></div></div><button class="btn secondary" style="margin-top:14px" onclick="openPin()">Set / change PIN</button></div>
+<div class="card"><b>Privacy by design</b><p class="note">MS asks before using supported browser features. This demo does not run in the background, secretly access devices, or upload selected files.</p></div>
+</section>
+</div>
+<nav class="nav">
+<button class="active" data-page="home" onclick="go('home')"><span>⌂</span>Home</button>
+<button data-page="devices" onclick="go('devices')"><span>⌁</span>Devices</button>
+<button data-page="share" onclick="go('share')"><span>⇧</span>Files</button>
+<button data-page="screen" onclick="go('screen')"><span>▣</span>Screen</button>
+<button data-page="security" onclick="go('security')"><span>♙</span>Security</button>
+</nav>
+<div class="modal" id="pinModal"><div class="dialog"><h3>Secure pairing PIN</h3><p>Enter a 4–8 digit PIN to protect the demo pairing confirmation.</p><input id="pinInput" inputmode="numeric" maxlength="8" placeholder="••••" type="password"><div class="btnrow"><button class="btn secondary" onclick="closePin()">Cancel</button><button class="btn" onclick="savePin()">Save PIN</button></div></div></div>
+<div class="toast" id="toast"></div>
+<script>
+let savedPin='',connectedName='',screenStream=null;
+function toast(msg){let t=document.getElementById('toast');t.textContent=msg;t.style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.style.display='none',2800)}
+function go(page){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===page));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));window.scrollTo(0,0)}
+function openPin(){document.getElementById('pinInput').value='';document.getElementById('pinModal').classList.add('show')}
+function closePin(){document.getElementById('pinModal').classList.remove('show')}
+function savePin(){let p=document.getElementById('pinInput').value;if(!/^\d{4,8}$/.test(p)){toast('PIN must contain 4 to 8 digits');return}savedPin=p;closePin();toast('PIN set for this page session')}
+async function connectBluetooth(){if(!navigator.bluetooth){toast('Bluetooth is not supported in this browser. Try Chrome on Android over HTTPS.');return}try{const d=await navigator.bluetooth.requestDevice({acceptAllDevices:true});connectedName=d.name||'Bluetooth device';document.getElementById('statusTitle').textContent='Device selected';document.getElementById('statusText').textContent=connectedName+' · Bluetooth';document.getElementById('recentName').textContent=connectedName;document.getElementById('recentDesc').textContent='Selected in this browser session';document.getElementById('recentTag').style.display='inline-block';document.getElementById('recentCount').textContent='1 saved';document.getElementById('deviceList').innerHTML='<div class="card"><div class="device"><div class="deviceicon">📱</div><div class="devinfo"><b>'+escapeHtml(connectedName)+'</b><small>Bluetooth device selected · not paired by MS server</small></div><span class="tag">FOUND</span></div></div>';toast('Device selected. Full pairing depends on its BLE services.')}catch(e){if(e.name!=='NotFoundError')toast('Bluetooth request cancelled or unavailable.')}} 
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+document.getElementById('fileInput').addEventListener('change',e=>{let fs=[...e.target.files];document.getElementById('fileCount').textContent=fs.length+' files';document.getElementById('fileList').innerHTML=fs.length?fs.map(f=>'• '+escapeHtml(f.name)+' ('+(f.size/1024/1024).toFixed(2)+' MB)').join('<br>'):'No files selected.'});
+async function startScreen(){if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia){toast('Screen sharing is not supported in this browser.');return}try{screenStream=await navigator.mediaDevices.getDisplayMedia({video:true});let v=document.getElementById('viewer');v.innerHTML='';let video=document.createElement('video');video.autoplay=true;video.muted=true;video.playsInline=true;video.style.cssText='width:100%;height:100%;object-fit:contain;border-radius:16px';video.srcObject=screenStream;v.appendChild(video);screenStream.getVideoTracks()[0].addEventListener('ended',stopScreen);toast('Screen sharing started')}catch(e){toast('Screen sharing was cancelled or blocked')}} 
+function stopScreen(){if(screenStream){screenStream.getTracks().forEach(t=>t.stop());screenStream=null}document.getElementById('viewer').innerHTML='<div><div class="screen">▣</div><b>Screen preview</b><span>Not sharing yet</span></div>'}
+</script></body></html>
