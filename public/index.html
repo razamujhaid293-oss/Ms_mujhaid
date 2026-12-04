@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08101d">
+<link rel="manifest" href="/manifest.webmanifest">
+<title>MS Connect</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#08101d;color:#f4f7ff;font:15px system-ui}.app{max-width:540px;margin:auto;padding:20px 16px 95px}.brand{display:flex;gap:12px;align-items:center;margin-bottom:25px}.logo{background:linear-gradient(135deg,#65a5ff,#4de0d0);color:#071326;padding:13px;border-radius:14px;font-weight:900}.muted{color:#9aabc3;font-size:12px}h1{font-size:27px;margin:0 0 6px}.card{background:#111d30;border:1px solid #263b58;border-radius:18px;padding:16px;margin:13px 0}.btn{border:0;border-radius:12px;padding:13px;background:#4d8fff;color:white;font-weight:750;margin:4px;cursor:pointer}.secondary{background:#1b2b44;border:1px solid #304765}.input{width:100%;background:#091525;color:white;border:1px solid #304765;padding:13px;border-radius:12px;margin:7px 0}.page{display:none}.page.active{display:block}.tabs{position:fixed;bottom:0;left:0;right:0;background:#091321f2;border-top:1px solid #263b58;display:flex;justify-content:center;padding:8px 2px calc(8px + env(safe-area-inset-bottom))}.tabs button{flex:1;max-width:120px;background:none;border:0;color:#9aabc3;font-size:11px}.tabs button.active{color:#8fbdff}.ptt{display:block;margin:25px auto;width:185px;height:185px;border-radius:50%;border:8px solid #284b78;background:linear-gradient(145deg,#65a5ff,#17438b);color:white;font-size:18px;font-weight:900;touch-action:none}.ptt.active{background:linear-gradient(145deg,#8df4dc,#08745e);border-color:#54d7bd}.tiny{font-size:11px;color:#9aabc3;line-height:1.5}.hidden{display:none}.contact{padding:10px 0;border-bottom:1px solid #263b58}.status{background:#0b1728;padding:12px;border-radius:12px;font-size:12px;color:#bfd1ea}.toast{display:none;position:fixed;bottom:85px;left:50%;transform:translateX(-50%);background:#e2edff;color:#08101d;padding:10px 15px;border-radius:22px;font-size:12px;font-weight:bold}
+</style>
+</head>
+<body>
+<main class="app">
+<div class="brand"><div class="logo">MS</div><div><b>MS CONNECT</b><div class="muted">PRIVATE GROUP VOICE</div></div></div>
+<section id="home" class="page active">
+<h1>Talk together.</h1><p class="muted">Private group push-to-talk room.</p>
+<div class="card"><b>Your group room</b><p class="muted" id="roomInfo">Create a room or join with a code.</p><button class="btn" id="create">Create room</button><button class="btn secondary" onclick="show('join')">Join with code</button><div id="share" class="hidden"><p>Room code: <b id="code" style="font-size:24px;letter-spacing:4px"></b></p><button class="btn secondary" id="copy">Copy code</button></div></div>
+<div class="card"><b id="count">0 connected</b><p class="muted">Maximum 7 people per room</p><div id="members" class="muted">No one connected</div><button class="ptt" id="talk" disabled>HOLD TO<br>TALK</button><p id="talkInfo" class="muted" style="text-align:center">Join a room and enable microphone.</p><button class="btn" id="mic">Enable microphone</button><button class="btn secondary" id="leave">Leave room</button></div>
+<div class="status">Microphone access is requested explicitly. Audio is sent to room members while you hold the button. Voice is not recorded.</div>
+</section>
+<section id="join" class="page"><h1>Join room</h1><p class="muted">Enter the code shared by your group.</p><div class="card"><input class="input" id="roomCode" maxlength="6" placeholder="6-character code"><button class="btn" id="joinBtn">Join group</button></div></section>
+<section id="people" class="page"><h1>My people</h1><p class="muted">Save up to 7 contacts on this phone.</p><div class="card"><input class="input" id="personName" placeholder="Name"><input class="input" id="personPhone" placeholder="Phone number (optional)"><button class="btn" id="add">Save contact</button><div id="contacts"></div><p class="tiny">Saving a number does not call or ring that phone. Each person must open MS and join the room code.</p></div></section>
+<section id="history" class="page"><h1>History</h1><div class="card" id="logs">No activity yet.</div><button class="btn secondary" id="clear">Clear history</button><p class="tiny">Only room activity is saved. Voice is not recorded.</p></section>
+</main>
+<nav class="tabs"><button class="active" data-p="home" onclick="show('home')">⌂<br>Home</button><button data-p="join" onclick="show('join')">＋<br>Join</button><button data-p="people" onclick="show('people')">♙<br>People</button><button data-p="history" onclick="show('history')">◷<br>History</button></nav>
+<div id="toast" class="toast"></div><div id="remoteAudios" class="hidden"></div>
+<script>
+const $=x=>document.getElementById(x);let ws,room='',id='',stream=null,pcs=new Map(),members=[];
+const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{return d}},save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+function toast(s){$('toast').textContent=s;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2600)}
+function show(p){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===p));document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x.dataset.p===p))}
+function log(s){let a=read('mslogs',[]);a.unshift(new Date().toLocaleString()+' — '+s);save('mslogs',a.slice(0,50));renderLogs()}
+function renderLogs(){$('logs').innerHTML=read('mslogs',[]).map(x=>'• '+esc(x)).join('<br>')||'No activity yet.'}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function connect(){return new Promise((ok,no)=>{ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host);ws.onopen=ok;ws.onerror=no;ws.onmessage=async e=>{let m=JSON.parse(e.data);if(m.type==='created'||m.type==='joined'){room=m.room;id=m.id;members=m.members;$('code').textContent=room;$('share').classList.remove('hidden');$('roomInfo').textContent='Share this code with your group.';log(m.type+' room '+room);show('home');renderMembers()}else if(m.type==='peers'){for(let p of m.ids)await offer(p)}else if(m.type==='signal')await signal(m.from,m.data);else if(m.type==='peer-joined'){members.push(m.id);renderMembers()}else if(m.type==='peer-left'){members=members.filter(x=>x!==m.id);pcs.get(m.id)?.close();pcs.delete(m.id);document.getElementById('audio-'+m.id)?.remove();renderMembers()}else if(m.type==='error')toast(m.message)}})}
+async function ready(){if(!ws||ws.readyState!==1)await connect()}
+$('create').onclick=async()=>{try{await ready();ws.send(JSON.stringify({type:'create'}))}catch{toast('Server not deployed yet. Follow setup instructions.')}}
+$('joinBtn').onclick=async()=>{let c=$('roomCode').value.trim().toUpperCase();if(c.length!==6)return toast('Enter 6-character code');try{await ready();ws.send(JSON.stringify({type:'join',room:c}))}catch{toast('Server not deployed yet. Follow setup instructions.')}}
+function renderMembers(){$('count').textContent=members.length+' connected';$('members').textContent=members.length?'Members connected: '+members.length:'No one connected';$('talk').disabled=!room||!stream}
+function pc(peer){if(pcs.has(peer))return pcs.get(peer);let p=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});pcs.set(peer,p);if(stream)stream.getTracks().forEach(t=>p.addTrack(t,stream));p.onicecandidate=e=>e.candidate&&send({type:'signal',to:peer,data:{candidate:e.candidate}});p.ontrack=e=>{let a=document.getElementById('audio-'+peer);if(!a){a=document.createElement('audio');a.id='audio-'+peer;a.autoplay=true;document.getElementById('remoteAudios').appendChild(a)}a.srcObject=e.streams[0]};return p}
+function send(o){if(ws?.readyState===1)ws.send(JSON.stringify(o))}
+async function offer(peer){let p=pc(peer),o=await p.createOffer();await p.setLocalDescription(o);send({type:'signal',to:peer,data:{description:p.localDescription}})}
+async function signal(peer,d){let p=pc(peer);if(d.description){await p.setRemoteDescription(d.description);if(d.description.type==='offer'){let a=await p.createAnswer();await p.setLocalDescription(a);send({type:'signal',to:peer,data:{description:p.localDescription}})}}else if(d.candidate){try{await p.addIceCandidate(d.candidate)}catch{}}}
+$('mic').onclick=async()=>{try{stream=await navigator.mediaDevices.getUserMedia({audio:true});stream.getAudioTracks().forEach(t=>t.enabled=false);$('talkInfo').textContent='Mic ready. Hold to speak.';renderMembers();toast('Microphone enabled')}catch{toast('Allow microphone permission in your browser.')}}
+let talking=false;function down(e){if(!stream||!room)return;e.preventDefault();talking=true;stream.getAudioTracks().forEach(t=>t.enabled=true);$('talk').classList.add('active');$('talkInfo').textContent='LIVE — release to mute'}function up(){if(!talking)return;talking=false;stream?.getAudioTracks().forEach(t=>t.enabled=false);$('talk').classList.remove('active');$('talkInfo').textContent='Muted — hold to talk'}
+$('talk').onpointerdown=down;['pointerup','pointercancel','pointerleave'].forEach(x=>$('talk').addEventListener(x,up));
+$('leave').onclick=()=>{up();send({type:'leave'});pcs.forEach(p=>p.close());pcs.clear();room='';members=[];$('share').classList.add('hidden');$('roomInfo').textContent='Create a room or join with a code.';$('talk').disabled=true;renderMembers();log('Left room')};
+$('copy').onclick=()=>navigator.clipboard?.writeText(room).then(()=>toast('Code copied')).catch(()=>toast('Room code: '+room));
+$('add').onclick=()=>{let n=$('personName').value.trim(),p=$('personPhone').value.trim(),a=read('mspeople',[]);if(!n)return toast('Enter a name');if(a.length>=7)return toast('Maximum 7 contacts');a.push({n,p});save('mspeople',a);$('personName').value='';$('personPhone').value='';renderContacts()};
+function renderContacts(){let a=read('mspeople',[]);$('contacts').innerHTML=a.map((x,i)=>`<div class="contact">${esc(x.n)} <span class="muted">${esc(x.p)}</span> <button class="btn secondary" data-i="${i}">×</button></div>`).join('')||'<p class="muted">No saved contacts.</p>';$('contacts').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{let a=read('mspeople',[]);a.splice(+b.dataset.i,1);save('mspeople',a);renderContacts()})}
+$('clear').onclick=()=>{save('mslogs',[]);renderLogs()};renderContacts();renderLogs();
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('/sw.js');
+</script>
+</body></html>
